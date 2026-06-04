@@ -11,15 +11,11 @@
 
 ## Abstract
 
-Metadata cataloguing is a stubborn bottleneck for digital libraries, open-government portals, and research-data infrastructures. We present **Metadata KG**, an open-source DCAT 2 / DCMI-aligned cataloguing system that combines an LLM-as-Agent extractor (with a deterministic offline fallback), a dual-store knowledge graph (rdflib + networkx), PROV-O lineage, policy-as-code GDPR enforcement, an explainability layer, hybrid semantic + lexical search, and a Human-in-the-Loop (HITL) review queue. The system is deployable to Streamlit Cloud out of the box and runs on Python 3.11+. We evaluate it across an eight-dimension framework on a 120-document gold corpus spanning ten DCMI types and eight domains. The deterministic floor saturates title recovery (F1 = 0.983) but produces no domain inference (F1 = 0.000). The LLM ceiling (Claude Sonnet 4, three independent runs at temperature 0.1) lifts domain F1 to **0.933 ± 0.000** (95 % bootstrap CI 0.933–0.933). A multi-model comparison shows GPT-4o attaining the highest cross-vendor domain F1 (0.947) at the lowest latency (1.84 s/doc), with zero failures across 840 cumulative LLM API calls. PII detection F1 reaches 1.000 on a 20-case GDPR-style benchmark. Scalability sustains ≈ 26 800 entities/second ingest with sub-millisecond hybrid-search latency at N = 1 000. All results are bit-reproducible under seed 42. Three planned human-centred studies (inter-annotator agreement, usability, HITL effectiveness) are released as IRB-ready Guidelines with the supplementary materials. The system, code, gold corpus, and evaluation scripts are openly licensed (MIT).
+Metadata cataloguing is a stubborn bottleneck for digital libraries, open-government portals, and research-data infrastructures. We present **Metadata KG**, an open-source DCAT 2 / DCMI-aligned cataloguing system that combines an LLM-as-Agent extractor (with a deterministic offline fallback), a dual-store knowledge graph (rdflib + networkx), PROV-O lineage, policy-as-code GDPR enforcement, an explainability layer, hybrid semantic + lexical search, and a Human-in-the-Loop (HITL) review queue. The system is deployable to Streamlit Cloud out of the box and runs on Python 3.11+. We evaluate it across an eight-dimension framework on a 120-document gold corpus spanning ten DCMI types and eight domains. The deterministic floor saturates title recovery (F1 = 0.983) but produces no domain inference (F1 = 0.000). The LLM ceiling lifts domain F1 to **0.933 ± 0.000** for Claude Sonnet 4 (95 % CI 0.933–0.933, n = 3 runs). A three-model × three-run CI comparison shows GPT-4o attaining the highest cross-vendor domain F1 (mean 0.949, 95 % CI 0.943–0.952) at the lowest latency (1.64 s/doc), with **zero failures across 1 080 cumulative LLM API calls**. PII detection F1 reaches 1.000 on a 20-case GDPR-style benchmark. Scalability sustains ≈ 26 800 entities/second ingest with sub-millisecond hybrid-search latency at N = 1 000. All results are bit-reproducible under seed 42. Three planned human-centred studies (inter-annotator agreement, usability, HITL effectiveness) are released as IRB-ready Guidelines with the supplementary materials. The system, code, gold corpus, and evaluation scripts are openly licensed (MIT).
 
 **Keywords:** metadata automation; DCAT 2; DCMI; knowledge graph; LLM-as-Agent; PROV-O; GDPR; explainable AI; human-in-the-loop; FAIR data.
 
 ---
-> This document drafts the four narrative sections that bracket the Methodology and Results already authored in the companion file. References follow numbered IEEE/APA-style citations; the full bibliography is consolidated in Section 7 of this document.
-
----
-
 ## 1. Introduction
 
 ### 1.1 Background and motivation
@@ -83,6 +79,7 @@ The ReAct paradigm [13] established the pattern of LLMs interleaving reasoning w
 The need for AI explainability in decision-support systems is now widely accepted in both research and policy circles [15, 16]. For cataloguing specifically, explainability supports auditability and reviewer trust: a librarian needs to know *why* an entity was classified as a `Dataset` rather than a `Collection`. Metadata KG operationalises this by combining (a) a PROV-O event chain per entity, (b) per-field confidence aggregates, and (c) a Markdown rendering pipeline accessible through `/explain/{id}`. HITL queues, in turn, are an established pattern in active-learning literature [17] but rarely surfaced as first-class endpoints in open metadata tools.
 
 ---
+
 
 
 ---
@@ -273,16 +270,16 @@ The extractor was evaluated in **two modes** on 40 metadata documents spanning e
 
 † _The deterministic floor defaults all entities to `dcat:Dataset`. Because 35 of the 120 gold documents are also DCAT Datasets at the catalogue level, the floor type metric is inflated by construction and should be interpreted as a structural baseline rather than a measure of type inference._
 
-**Table 2b.** Cross-model extraction comparison (120 docs, single run, deterministic temperature = 0.1).
+**Table 2b.** Cross-model extraction × 3 independent runs each (120 docs per run, temperature = 0.1, 95% bootstrap CI from 1 000 resamples).
 
-| Model | Title F1 | Type F1 | Domain F1 | Latency (s) |
-|-------|---:|---:|---:|---:|
+| Model | Title F1 (95% CI) | Type F1 (95% CI) | Domain F1 (95% CI) | Latency (s/doc) |
+|-------|------------------:|----------------:|------------------:|---------------:|
 | Deterministic (Floor) | 0.983 | 1.000† | 0.000 | n/a |
-| Claude Sonnet 4 | 0.983 | 0.961 | 0.933 | 2.44 |
-| Claude Opus 4 | 0.983 | 0.961 | 0.929 | 3.24 |
-| **GPT-4o** | **0.983** | 0.957 | **0.947** | **1.84** |
+| Claude Sonnet 4 | 0.983 (0.983–0.983) | 0.958 (0.957–0.961) | 0.933 (0.933–0.933) | 2.35 |
+| Claude Opus 4 | 0.983 (0.983–0.983) | 0.958 (0.957–0.961) | 0.927 (0.924–0.929) | 3.27 |
+| **GPT-4o** | **0.983** (0.983–0.983) | 0.957 (0.957–0.957) | **0.949** (0.943–0.952) | **1.64** |
 
-GPT-4o achieves the highest domain F1 (0.947) at the lowest mean latency (1.84 s/doc) while matching Title F1 across all three LLMs. Claude Sonnet 4 and Opus 4 perform near-identically (ΔType = 0; ΔDomain = +0.004 in Sonnet's favour), suggesting the task is saturated for the Claude family on this corpus. All three LLMs incurred **zero failures** across 480 cumulative API calls during the comparison.
+GPT-4o achieves the highest domain F1 (mean 0.949, 95% CI 0.943–0.952) at the lowest mean latency (1.64 s/doc) while matching Title F1 across all three LLMs. Claude Sonnet 4 (0.933 domain F1, perfectly stable across 3 runs) edges out Opus 4 (0.927) on this corpus, suggesting the Claude family has saturated and that larger models do not always translate into accuracy gains for structured-output cataloguing tasks. **All three LLMs incurred zero failures across 1 080 cumulative API calls** in the three-run CI experiment, supporting the operational viability of this multi-model design. The CI widths (≤ 0.009 for the widest field) confirm that the system is statistically stable at temperature = 0.1.
 
 **Table 2a.** Fields exclusively recoverable by the LLM ceiling (none by the deterministic floor; values from the Sonnet 4 single-pass run on the 120-document v2 corpus).
 
@@ -519,7 +516,7 @@ Three findings stand out across our eight automated evaluations.
 
 **(F1) Domain inference is the dominant value the LLM contributes.** While the deterministic floor saturates title recovery (F1 = 0.983) and trivially defaults to `dcat:Dataset` for type, it cannot infer domain at all (F1 = 0.000). The Sonnet 4 ceiling lifts domain F1 to 0.933 ± 0.000 (mean of three independent runs), a +0.933 absolute gain. This empirically validates the architectural decision to make the LLM optional but high-impact: a library that cannot afford an Anthropic API plan still gets a useful baseline, but one that can afford it gets state-of-the-art domain classification.
 
-**(F2) Larger Anthropic models do not always help — but cross-vendor diversity does.** Opus 4 marginally trailed Sonnet 4 on this corpus (Domain F1 = 0.929 vs. 0.933), suggesting the Claude family has saturated for this 120-document, well-stratified gold set. GPT-4o, in contrast, attained the highest Domain F1 (0.947) at the lowest latency (1.84 s/doc) — the first quantitative evidence in our work that multi-vendor benchmarking remains worthwhile even when individual model families plateau. This echoes findings in the broader LLM evaluation literature [7, 8] that no single provider dominates uniformly across tasks.
+**(F2) Larger Anthropic models do not always help — but cross-vendor diversity does.** Across 3 independent runs each, Opus 4 marginally trailed Sonnet 4 on this corpus (Domain F1 mean 0.927 vs. 0.933; 95 % CIs 0.924–0.929 vs. 0.933–0.933, non-overlapping by a narrow margin), suggesting the Claude family has saturated for this 120-document well-stratified gold set. GPT-4o, in contrast, attained the highest Domain F1 (mean 0.949, 95 % CI 0.943–0.952) at the lowest latency (1.64 s/doc). This is the first quantitative evidence in our work that multi-vendor benchmarking remains worthwhile even when individual model families plateau, echoing findings in the broader LLM evaluation literature [7, 8] that no single provider dominates uniformly across tasks.
 
 **(F3) The system meets operational targets across the full evaluation matrix.** PII detection F1 = 1.000 on the 20-case set; scalability sustained ≈ 26 800 entities/second ingest at N = 1 000 with sub-millisecond hybrid search latency; reproducibility under seed = 42 was bit-identical across replicate runs. These results suggest that the limiting factor for production deployment is not the system itself but the surrounding human workflow (E9–E11 Guidelines) and the choice of LLM provider.
 
@@ -564,11 +561,12 @@ Across an eight-dimension evaluation framework on a 120-document gold corpus spa
 
 - **Title F1 = 0.983** (saturated for both floor and ceiling);
 - **Domain F1 jumping from 0.000 (deterministic floor) to 0.933 ± 0.000 (Claude Sonnet 4 ceiling, 95 % CI 0.933–0.933, n = 3 runs)**, the largest single contribution of the LLM in our evaluation;
-- **GPT-4o attaining the best cross-vendor Domain F1 (0.947) at the lowest latency (1.84 s/doc)**, demonstrating the continued value of multi-vendor benchmarking even when individual model families plateau;
+- **GPT-4o attaining the best cross-vendor Domain F1 (mean 0.949, 95% CI 0.943–0.952, n = 3 runs) at the lowest latency (1.64 s/doc)**, demonstrating the continued value of multi-vendor benchmarking even when individual model families plateau;
 - **PII detection F1 = 1.000** on a 20-case GDPR-style benchmark;
 - **Sustained ingest throughput of ≈ 26 800 entities/second** and sub-millisecond hybrid-search latency at N = 1 000;
 - **Bit-reproducible behaviour under seed = 42**;
-- **Zero failures across 840 LLM API calls** during the full multi-model and CI experiments.
+- **Zero failures across 1 080 LLM API calls** during the full 3-models × 3-runs × 120-docs CI experiment;
+- **Confidence-interval widths ≤ 0.009** on all evaluated fields, confirming statistical stability of the system at temperature = 0.1.
 
 Three planned human-centred studies — inter-annotator agreement (E9), usability (E10), and HITL effectiveness (E11) — are fully documented as IRB-ready Guidelines in the supplementary materials and will be executed once ethics approval is granted, with results reported in a follow-up paper. The system, source code, gold corpus, evaluation scripts, IRB package, and prompts are released openly under the MIT licence at <https://github.com/wirapongc/metadata-kg> to encourage reproducibility and community contribution.
 

@@ -194,16 +194,16 @@ The extractor was evaluated in **two modes** on 40 metadata documents spanning e
 
 † _The deterministic floor defaults all entities to `dcat:Dataset`. Because 35 of the 120 gold documents are also DCAT Datasets at the catalogue level, the floor type metric is inflated by construction and should be interpreted as a structural baseline rather than a measure of type inference._
 
-**Table 2b.** Cross-model extraction comparison (120 docs, single run, deterministic temperature = 0.1).
+**Table 2b.** Cross-model extraction × 3 independent runs each (120 docs per run, temperature = 0.1, 95% bootstrap CI from 1 000 resamples).
 
-| Model | Title F1 | Type F1 | Domain F1 | Latency (s) |
-|-------|---:|---:|---:|---:|
+| Model | Title F1 (95% CI) | Type F1 (95% CI) | Domain F1 (95% CI) | Latency (s/doc) |
+|-------|------------------:|----------------:|------------------:|---------------:|
 | Deterministic (Floor) | 0.983 | 1.000† | 0.000 | n/a |
-| Claude Sonnet 4 | 0.983 | 0.961 | 0.933 | 2.44 |
-| Claude Opus 4 | 0.983 | 0.961 | 0.929 | 3.24 |
-| **GPT-4o** | **0.983** | 0.957 | **0.947** | **1.84** |
+| Claude Sonnet 4 | 0.983 (0.983–0.983) | 0.958 (0.957–0.961) | 0.933 (0.933–0.933) | 2.35 |
+| Claude Opus 4 | 0.983 (0.983–0.983) | 0.958 (0.957–0.961) | 0.927 (0.924–0.929) | 3.27 |
+| **GPT-4o** | **0.983** (0.983–0.983) | 0.957 (0.957–0.957) | **0.949** (0.943–0.952) | **1.64** |
 
-GPT-4o achieves the highest domain F1 (0.947) at the lowest mean latency (1.84 s/doc) while matching Title F1 across all three LLMs. Claude Sonnet 4 and Opus 4 perform near-identically (ΔType = 0; ΔDomain = +0.004 in Sonnet's favour), suggesting the task is saturated for the Claude family on this corpus. All three LLMs incurred **zero failures** across 480 cumulative API calls during the comparison.
+GPT-4o achieves the highest domain F1 (mean 0.949, 95% CI 0.943–0.952) at the lowest mean latency (1.64 s/doc) while matching Title F1 across all three LLMs. Claude Sonnet 4 (0.933 domain F1, perfectly stable across 3 runs) edges out Opus 4 (0.927) on this corpus, suggesting the Claude family has saturated and that larger models do not always translate into accuracy gains for structured-output cataloguing tasks. **All three LLMs incurred zero failures across 1 080 cumulative API calls** in the three-run CI experiment, supporting the operational viability of this multi-model design. The CI widths (≤ 0.009 for the widest field) confirm that the system is statistically stable at temperature = 0.1.
 
 **Table 2a.** Fields exclusively recoverable by the LLM ceiling (none by the deterministic floor; values from the Sonnet 4 single-pass run on the 120-document v2 corpus).
 

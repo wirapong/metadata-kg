@@ -81,7 +81,7 @@ Three findings stand out across our eight automated evaluations.
 
 **(F1) Domain inference is the dominant value the LLM contributes.** While the deterministic floor saturates title recovery (F1 = 0.983) and trivially defaults to `dcat:Dataset` for type, it cannot infer domain at all (F1 = 0.000). The Sonnet 4 ceiling lifts domain F1 to 0.933 ± 0.000 (mean of three independent runs), a +0.933 absolute gain. This empirically validates the architectural decision to make the LLM optional but high-impact: a library that cannot afford an Anthropic API plan still gets a useful baseline, but one that can afford it gets state-of-the-art domain classification.
 
-**(F2) Larger Anthropic models do not always help — but cross-vendor diversity does.** Opus 4 marginally trailed Sonnet 4 on this corpus (Domain F1 = 0.929 vs. 0.933), suggesting the Claude family has saturated for this 120-document, well-stratified gold set. GPT-4o, in contrast, attained the highest Domain F1 (0.947) at the lowest latency (1.84 s/doc) — the first quantitative evidence in our work that multi-vendor benchmarking remains worthwhile even when individual model families plateau. This echoes findings in the broader LLM evaluation literature [7, 8] that no single provider dominates uniformly across tasks.
+**(F2) Larger Anthropic models do not always help — but cross-vendor diversity does.** Across 3 independent runs each, Opus 4 marginally trailed Sonnet 4 on this corpus (Domain F1 mean 0.927 vs. 0.933; 95 % CIs 0.924–0.929 vs. 0.933–0.933, non-overlapping by a narrow margin), suggesting the Claude family has saturated for this 120-document well-stratified gold set. GPT-4o, in contrast, attained the highest Domain F1 (mean 0.949, 95 % CI 0.943–0.952) at the lowest latency (1.64 s/doc). This is the first quantitative evidence in our work that multi-vendor benchmarking remains worthwhile even when individual model families plateau, echoing findings in the broader LLM evaluation literature [7, 8] that no single provider dominates uniformly across tasks.
 
 **(F3) The system meets operational targets across the full evaluation matrix.** PII detection F1 = 1.000 on the 20-case set; scalability sustained ≈ 26 800 entities/second ingest at N = 1 000 with sub-millisecond hybrid search latency; reproducibility under seed = 42 was bit-identical across replicate runs. These results suggest that the limiting factor for production deployment is not the system itself but the surrounding human workflow (E9–E11 Guidelines) and the choice of LLM provider.
 
@@ -126,11 +126,12 @@ Across an eight-dimension evaluation framework on a 120-document gold corpus spa
 
 - **Title F1 = 0.983** (saturated for both floor and ceiling);
 - **Domain F1 jumping from 0.000 (deterministic floor) to 0.933 ± 0.000 (Claude Sonnet 4 ceiling, 95 % CI 0.933–0.933, n = 3 runs)**, the largest single contribution of the LLM in our evaluation;
-- **GPT-4o attaining the best cross-vendor Domain F1 (0.947) at the lowest latency (1.84 s/doc)**, demonstrating the continued value of multi-vendor benchmarking even when individual model families plateau;
+- **GPT-4o attaining the best cross-vendor Domain F1 (mean 0.949, 95% CI 0.943–0.952, n = 3 runs) at the lowest latency (1.64 s/doc)**, demonstrating the continued value of multi-vendor benchmarking even when individual model families plateau;
 - **PII detection F1 = 1.000** on a 20-case GDPR-style benchmark;
 - **Sustained ingest throughput of ≈ 26 800 entities/second** and sub-millisecond hybrid-search latency at N = 1 000;
 - **Bit-reproducible behaviour under seed = 42**;
-- **Zero failures across 840 LLM API calls** during the full multi-model and CI experiments.
+- **Zero failures across 1 080 LLM API calls** during the full 3-models × 3-runs × 120-docs CI experiment;
+- **Confidence-interval widths ≤ 0.009** on all evaluated fields, confirming statistical stability of the system at temperature = 0.1.
 
 Three planned human-centred studies — inter-annotator agreement (E9), usability (E10), and HITL effectiveness (E11) — are fully documented as IRB-ready Guidelines in the supplementary materials and will be executed once ethics approval is granted, with results reported in a follow-up paper. The system, source code, gold corpus, evaluation scripts, IRB package, and prompts are released openly under the MIT licence at <https://github.com/wirapongc/metadata-kg> to encourage reproducibility and community contribution.
 
