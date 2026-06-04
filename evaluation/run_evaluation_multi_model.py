@@ -117,13 +117,21 @@ def evaluate_model(model: dict, gold: list[dict]) -> dict:
     latencies = []
 
     print(f"\n=== {model['name']} ({model['model_id']}) ===")
+    quota_exhausted = False
     for i, case in enumerate(gold, 1):
+        if quota_exhausted:
+            failures += 1
+            continue
         try:
             out, lat = extract_one(model, case["text"])
             latencies.append(lat)
         except Exception as exc:
             failures += 1
-            print(f"  [{i:3d}/{len(gold)}] FAIL: {str(exc)[:80]}")
+            err_str = str(exc)[:200]
+            print(f"  [{i:3d}/{len(gold)}] FAIL: {err_str[:80]}")
+            if "insufficient_quota" in err_str or "429" in err_str or "quota" in err_str.lower():
+                print(f"  ⚠ Quota exhausted for {model['name']} — aborting remaining " + str(len(gold) - i) + " docs")
+                quota_exhausted = True
             continue
         exp = case["expected"]
         title_ok = exp["title"].lower() in str(out.get("title", "")).lower()
