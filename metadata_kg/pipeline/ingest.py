@@ -71,8 +71,12 @@ def ingest_any(input: str | Path | dict[str, Any], *, source: str | None = None)
         return {"source": source or "<dict>", "kind": "dict", "content": input}
 
     if isinstance(input, (str, Path)):
-        p = Path(input)
-        if p.is_file():
+        # Guard: only treat as a path when the string is short enough to be a filename.
+        looks_like_path = isinstance(input, Path) or (
+            isinstance(input, str) and len(input) < 256 and "\n" not in input
+        )
+        p = Path(input) if looks_like_path else None
+        if p is not None and p.is_file():
             ext = p.suffix.lower()
             if ext == ".pdf":
                 return ingest_pdf(p, source=source)

@@ -52,11 +52,20 @@ def _ensure_uri(value: str, default_ns: Namespace = MKG) -> URIRef:
     return URIRef(str(default_ns) + value)
 
 
+_URI_LIKE_RE = __import__("re").compile(r"^[a-zA-Z][a-zA-Z0-9+.\-]*:[^\s<>\"{}|\\^`]+$")
+
+
 def _python_to_rdf(value: Any) -> Literal | URIRef:
-    """Convert a Python value to an rdflib node."""
+    """Convert a Python value to an rdflib node.
+
+    A string is treated as a URI only when it matches a strict URI pattern
+    (no whitespace, scheme:opaque). Free-form text that merely contains
+    'http://...' inside a longer sentence stays a Literal.
+    """
     if isinstance(value, URIRef):
         return value
-    if isinstance(value, str) and ("://" in value or value.startswith(("mkg:", "dct:", "dcat:"))):
+    if isinstance(value, str) and _URI_LIKE_RE.match(value):
+        # Known prefix? expand. Otherwise treat as full URI.
         try:
             return _ensure_uri(value)
         except Exception:
@@ -209,17 +218,24 @@ class MetadataKnowledgeGraph:
                 })
 
         # 3. Dangling relations (object referenced but never typed)
-        all_subjects = {str(s) for s in self.rdf.subjects()}
-        for s, _p, o in self.rdf:
-            if isinstance(o, URIRef) and str(o) not in all_subjects:
-                # Don't flag well-known URIs (types, namespaces)
-                if any(str(o).startswith(str(ns)) for ns in NAMESPACES.values()):
+        # Build set of typed subjects (entities that have rdf:type).
+        typed_subjects = {str(s) for s in self.rdf.subjects(RDF.type, None)}
+        # Skip well-known vocabulary URIs (the entity URIs we mint live under MKG
+        # but only count as 'known' if they were explicitly typed).
+        vocab_prefixes = tuple(
+            str(ns) for prefix, ns in NAMESPACES.items() if prefix != "mkg"
+        )
+        for s, p, o in self.rdf:
+            if p == RDF.type:
+                continue  # rdf:type targets are class URIs, not entities
+            if isinstance(o, URIRef) and str(o) not in typed_subjects:
+                if str(o).startswith(vocab_prefixes):
                     continue
                 conflicts.append({
                     "entity": str(o),
                     "rule": "DANGLING_REFERENCE",
                     "severity": "info",
-                    "message": f"URI {o} referenced by {s} but not typed in graph",
+                    "message": f"URI {o} referenced by {s} via {p} but not typed in graph",
                 })
 
         logger.info(f"validate_consistency: {len(conflicts)} issues found")
