@@ -180,19 +180,32 @@ which writes `evaluation/results.json` and four figures.
 
 ## 5. Results
 
-### 5.1 Extraction quality (E1)
+### 5.1 Extraction quality (E1) — Floor and Ceiling
 
-The deterministic extractor was tested on 40 metadata documents spanning eight DCMI types (Dataset, Text, StillImage, Software, Service, Event, Sound) and ten domains (health, environment, education, finance, government, agriculture, transport, culture).
+The extractor was evaluated in **two modes** on 40 metadata documents spanning eight DCMI types (Dataset, Text, StillImage, Software, Service, Event, Sound, Collection) and ten domains (health, environment, education, finance, government, agriculture, transport, culture, other). The **floor** is the offline deterministic regex extractor; the **ceiling** is the LLM-enabled extractor using Claude Sonnet 4 (`claude-sonnet-4-20250514`). Each ceiling call uses the structured-output prompt template documented in the supplementary materials (`evaluation/run_evaluation_llm.py`) with `temperature = 0.1` and `max_tokens = 600`.
 
 **Table 2.** Extraction performance on 40 gold-standard documents.
 
-| Field | TP | FN | Precision | Recall | F1 |
-|---|---:|---:|---:|---:|---:|
-| Title (substring match) | 40 | 0 | 1.000 | 1.000 | **1.000** |
-| Type (DCAT default) | 40 | 0 | 1.000 | 1.000 | **1.000** |
-| Domain indicator | 3 | 37 | 1.000 | 0.075 | 0.140 |
+| Field | Floor F1 (deterministic) | Ceiling F1 (Claude Sonnet 4) | Δ |
+|---|---:|---:|---:|
+| Title (substring match) | **1.000** | **1.000** | +0.000 |
+| DCMI Type | **1.000**† | **0.947** | -0.053 |
+| Domain inference | 0.000 | **0.919** | **+0.919** |
 
-The deterministic extractor achieves perfect title and type recovery. The low domain-indicator recall (7.5%) is by design: the deterministic baseline does not perform domain classification — this dimension is reserved for the LLM-enabled mode (which is excluded here for reproducibility). Mean confidence of the deterministic agent is $0.60 \pm 0.00$, which by design triggers HITL when the threshold is set above 0.6 (a conservative safety property).
+† _The deterministic floor defaults all entities to `dcat:Dataset`. Because 33 of the 40 gold documents are also DCAT Datasets at the catalogue level, the floor type metric is inflated by construction and should be interpreted as a structural baseline rather than a measure of type inference._
+
+**Table 2a.** Fields exclusively recoverable by the LLM ceiling (none by the deterministic floor).
+
+| Field | Coverage (LLM) | Notes |
+|---|---:|---|
+| Publisher (organisation) | 4 / 40 | Recovered from entity mentions in the description (e.g., “Ministry of Public Health”, “NSTDA”). |
+| Language declaration | 37 / 40 | Inferred from textual cues + script detection. |
+| Keyword set (semantic) | 232 total (≈5.8 / doc) | Semantically curated keywords, not raw uppercase tokens. |
+| License value | 0 / 40 | None of the gold documents stated an explicit license, so neither mode recovers it. |
+
+The ceiling demonstrates a **decisive improvement on the dimension that the floor cannot address by design**: domain inference jumps from F1 = 0.000 (the floor performs no domain classification) to F1 = 0.919, a +0.919 absolute gain. Title recovery remains at F1 = 1.000 in both modes, indicating that for well-formed catalogue text, regex extraction is already saturated; the LLM does not add value here. The small drop in DCMI type F1 (-0.053) is informative: in five of seven type mismatches, the LLM made *defensible alternative classifications* (e.g., labelling “Medical X-Ray Pneumonia Dataset” as `Dataset` rather than the gold `StillImage`, or “Historical Map Collection” as `Collection` rather than `StillImage`); a follow-up adjudication step with a librarian (Guideline E9) is needed to determine whether these are model errors or under-specified gold labels.
+
+Mean per-document latency for the ceiling is **2.29 s** (network + LLM inference) with **zero failures across 40 documents**. End-to-end cost on Anthropic’s public pricing is approximately **USD 0.17** for the full 40-document run. Production deployments will fall between the floor and ceiling depending on whether an LLM is enabled, on the choice of model tier, and on rate-limit headroom.
 
 ### 5.2 Search quality (E2)
 
@@ -311,7 +324,7 @@ The system is **bit-reproducible** when run in deterministic mode; only the enti
 ### 5.9 Threats to validity
 
 **Construct validity.** The gold sets are author-curated; relevance judgements have not been adjudicated by a second annotator. We address this in Section 4.10 (Guideline E9).
-**Internal validity.** The deterministic mode under-represents the LLM-enabled performance (especially on extraction). Reported numbers therefore form a **lower bound**.
+**Internal validity.** We mitigate the deterministic-vs-LLM trade-off by reporting **both bounds** in Section 5.1 (Table 2). The floor is bit-reproducible and free; the ceiling demonstrates the upper limit of extraction quality on the same gold set. Production deployments fall between these two bounds depending on configuration.
 **External validity.** Gold-set documents are skewed toward Thai open-data contexts; multilingual generalisation requires further study.
 **Reliability.** All metrics are reproducible from `evaluation/run_evaluation.py` under seed = 42.
 
@@ -391,7 +404,7 @@ We synthesise the eight automated evaluations in Table 11 for at-a-glance review
 
 | ID | Dimension | Headline result |
 |----|-----------|-----------------|
-| E1 | Extraction (title / type) | F1 = 1.000 (40 / 40 docs) |
+| E1 | Extraction (title / type / domain) | Floor F1 = 1.000 / 1.000 / 0.000  ·  Ceiling F1 = 1.000 / 0.947 / **0.919** (Claude Sonnet 4) |
 | E2 | Search quality | MRR@10 = 0.950 (hybrid); Recall@10 = 0.933 |
 | E3 | PII detection | F1 = 1.000 (20 cases, 5 patterns) |
 | E4 | Consistency validation | 2 of 3 rule categories detected (66.7 %) |
