@@ -1,0 +1,103 @@
+{
+  "corpus": {
+    "n": 120,
+    "n_types": 10,
+    "n_domains": 8
+  },
+  "floor_corrected": {
+    "title": {
+      "f1_prf": 0.983,
+      "macro_f1": null
+    },
+    "type": {
+      "f1_prf": 0.4,
+      "macro_f1": 0.057
+    },
+    "domain": {
+      "f1_prf": 0.0,
+      "macro_f1": 0.0
+    },
+    "latency_ms_per_doc": 0.0
+  },
+  "B1_tfidf_zero_shot": {
+    "title": {
+      "tp": 116,
+      "fn": 4,
+      "f1_prf": 0.983050847457627,
+      "macro_f1": null
+    },
+    "type": {
+      "tp": 76,
+      "fn": 44,
+      "f1_prf": 0.7755102040816326,
+      "macro_f1": 0.6848627461862756
+    },
+    "domain": {
+      "tp": 54,
+      "fn": 66,
+      "f1_prf": 0.6206896551724138,
+      "macro_f1": 0.5090405690012136
+    },
+    "latency_ms_per_doc": 0.0021413166666669112
+  },
+  "B2_keyword_rule_based": {
+    "title": {
+      "tp": 116,
+      "fn": 4,
+      "f1_prf": 0.983050847457627,
+      "macro_f1": null
+    },
+    "type": {
+      "tp": 53,
+      "fn": 67,
+      "f1_prf": 0.6127167630057804,
+      "macro_f1": 0.4953528107473588
+    },
+    "domain": {
+      "tp": 70,
+      "fn": 50,
+      "f1_prf": 0.7368421052631579,
+      "macro_f1": 0.5795965982546865
+    },
+    "latency_ms_per_doc": 0.02634895833333502
+  },
+  "llm_reference": {
+    "Claude Sonnet 4": {
+      "title": {
+        "f1_prf": 0.983
+      },
+      "type": {
+        "f1_prf": 0.958
+      },
+      "domain": {
+        "f1_prf": 0.933
+      },
+      "latency_ms_per_doc": 2350
+    },
+    "Claude Opus 4": {
+      "title": {
+        "f1_prf": 0.983
+      },
+      "type": {
+        "f1_prf": 0.958
+      },
+      "domain": {
+        "f1_prf": 0.927
+      },
+      "latency_ms_per_doc": 3270
+    },
+    "GPT-4o": {
+      "title": {
+        "f1_prf": 0.983
+      },
+      "type": {
+        "f1_prf": 0.957
+      },
+      "domain": {
+        "f1_prf": 0.949
+      },
+      "latency_ms_per_doc": 1640
+    }
+  },
+  "note": "E12 baseline comparison. Metric: same prf() convention as LLM CI eval (FP=0, recall-based F1). macro_f1 uses proper per-class averaging. B1 and B2 have zero API cost and sub-millisecond latency. B1 fits TF-IDF on corpus + class prototypes; classification via cosine similarity. B2 applies priority-ordered keyword rules."
+}

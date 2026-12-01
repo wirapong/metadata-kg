@@ -34,10 +34,15 @@ htmlcov/
 .mypy_cache/
 .ruff_cache/
 
-# Secrets
+# Secrets — NEVER commit real credentials
 .env
 .env.local
 .streamlit/secrets.toml
+ANTHROPIC_API_KEY.txt
+*API_KEY*.txt
+*api_key*.txt
+*secret*.txt
+*token*.txt
 
 # OS
 .DS_Store
@@ -57,3 +62,21 @@ lineage_export/
 
 # Streamlit
 .streamlit/cache/
+
+# Manuscript drafts (private — not for public repo)
+manuscript/npj Heritage Science/
+manuscript/Figure/
+manuscript/*.docx
+manuscript/paper1_submission/*.docx
+
+# Backup / temp files
+evaluation/figures/backup-*/
+evaluation/*.bak-*
+docs/screenshots/
+
+# PDFs (journal papers — copyright)
+*.pdf
+
+# Misc sensitive
+"Github information.txt"
+Github*.txt

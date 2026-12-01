@@ -104,8 +104,11 @@ def e1_extraction() -> dict:
         else:
             title_fn += 1
 
-        # Type (we always emit Dataset, so this measures whether default matches)
-        if ent.type.endswith(case["expected"]["type"]) or "Dataset" in ent.type:
+        # Type — exact match only: floor always emits dcat:Dataset,
+        # so only gold=Dataset cases are true positives.
+        # BUG-FIX (2026-11-30): removed the spurious 'or "Dataset" in ent.type'
+        # clause which was always True and inflated F1 to 1.000.
+        if ent.type.endswith(case["expected"]["type"]):
             type_tp += 1
         else:
             type_fn += 1
@@ -439,7 +442,7 @@ def _plot_search_quality(search_results: dict) -> None:
         ax.grid(alpha=0.3)
     plt.tight_layout()
     out = FIG / "fig_search_quality.png"
-    plt.savefig(out, dpi=130)
+    plt.savefig(out, dpi=600)
     plt.close()
     print(f"  Saved: {out}")
 
@@ -458,7 +461,7 @@ def _plot_search_quality(search_results: dict) -> None:
     ax.grid(axis="y", alpha=0.3)
     plt.tight_layout()
     out = FIG / "fig_ranking_quality.png"
-    plt.savefig(out, dpi=130)
+    plt.savefig(out, dpi=600)
     plt.close()
     print(f"  Saved: {out}")
 
@@ -483,7 +486,7 @@ def _plot_scalability(scal: dict) -> None:
     fig.legend(loc="upper left", bbox_to_anchor=(0.15, 0.9))
     plt.tight_layout()
     out = FIG / "fig_scalability.png"
-    plt.savefig(out, dpi=130)
+    plt.savefig(out, dpi=600)
     plt.close()
     print(f"  Saved: {out}")
 
@@ -508,7 +511,7 @@ def _plot_pii_confusion(pii: dict) -> None:
     plt.colorbar(im, ax=ax, fraction=0.046)
     plt.tight_layout()
     out = FIG / "fig_pii_confusion.png"
-    plt.savefig(out, dpi=130)
+    plt.savefig(out, dpi=600)
     plt.close()
     print(f"  Saved: {out}")
 

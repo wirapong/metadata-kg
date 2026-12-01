@@ -10,10 +10,14 @@
     },
     "type": {
       "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
-      "tp": 40,
-      "fn": 0
+      "recall": 0.25,
+      "f1": 0.4,
+      "tp": 10,
+      "fn": 30,
+      "fp": 30,
+      "macro_f1": 0.05714285714285715,
+      "micro_f1": 0.25,
+      "note": "BUG-FIX 2026-11-30: original condition 'or Dataset in pred_type' was always True (floor always outputs dcat:Dataset). Corrected: exact-match only. Gold distribution: {'Dataset': 10, 'Text': 10, 'StillImage': 5, 'Software': 5, 'Service': 5, 'Event': 3, 'Sound': 2}. Floor (always dcat:Dataset): 10/40 correct (all Dataset class). prf-style F1=0.400 | macro F1=0.057 | micro F1=0.250. Previous erroneous value: 1.000."
     },
     "domain_indicator": {
       "precision": 1.0,
